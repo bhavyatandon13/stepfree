@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono, Outfit } from "next/font/google";
+import ChatWidget from "@/components/ChatWidget";
 import Logo, { Mark, Wordmark } from "@/components/Logo";
 import { AccessibilityToolbar, BackToTop, ConsentBanner } from "@/components/SiteTools";
 import { CITIES } from "@/lib/cities";
@@ -106,6 +107,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <ConsentBanner />
         <BackToTop />
+        <ChatWidget />
       </body>
     </html>
   );

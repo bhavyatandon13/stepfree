@@ -62,10 +62,12 @@ Open `CLAUDE.md` and `tools/stepfree.ts`, and say:
 
 ## 4. Two faults (5:00 – 6:40)
 
-### Fault 1: it states sample data as fact
-- **Show:** in my test, the agent told the family "Haan" (yes) for **Mobicab**, because the door is 90 cm. But Mobicab's sizes are placeholders. The tool marked them `"sampleData": true`, and the agent only gave one general warning at the end.
-- **Why:** the tool *returns* the sample flag, but `CLAUDE.md` only asks for one general sample-data line. Nothing tells the agent to treat an unverified size differently from a measured one.
-- **Fix:** add a rule to `CLAUDE.md`: "If an item has `sampleData: true`, say 'not verified yet, phone to confirm' next to it." Better still, make `taxis` return "unsure" for sample sizes, so the code enforces it.
+### Fault 1: it stated sample data as fact (half fixed)
+- **Show:** in my first tests, the agent told the family "Haan" (yes) for **Mobicab**, and "✅ Yes, the chair fits" for **Freedom Cab**. But both taxis' sizes are placeholders, and the agent only gave one general warning at the end.
+- **Why:** the tool *knew* the sizes were samples, but nothing in the agent's instructions said to treat an unverified size differently from a measured one.
+- **What I've fixed:** the tools (`lib/stepfreeTools.ts`) now attach *"Sample data, not verified yet: phone to confirm before booking"* to every sample hotel and taxi. Run `npx.cmd tsx tools/stepfree.ts taxis goa --chair 70` to show the `caveat` line.
+- **What's still weak:** `CLAUDE.md` doesn't yet tell the agent to repeat that caveat next to each item, so whether it does is up to the model. Show what your live run does.
+- **Next fix:** add to `CLAUDE.md`: "When a tool result has a caveat, say it next to that hotel or taxi, every time." The website chatbot already has this rule. Even stronger: make `taxis` answer "unsure" for sample sizes, so the code enforces it.
 
 ### Fault 2: it's expensive for a simple job
 - **Show:** one answer took about **23 seconds** and about **55,000 tokens**, for just **2 tool calls**.
