@@ -24,15 +24,18 @@ export function readProfileText(text: string): Profile {
   const none = new RegExp(
     `(?:\\b(?:no|zero|any|without)\\s+(?:\\w+\\s+)?${STEP})|(?:step[- ]?free)|(?:\\b(?:cannot|can't|cant|can not|unable to)\\s+(?:\\w+\\s+){0,3}${STEP})`,
   );
+  // Hinglish "ek bhi seedhi nahi" / "seedhi nahi chadh sakti" means no steps at all, even though it says "ek" (one).
+  const noneHinglish = new RegExp(`${STEP}\\s+(?:\\w+\\s+)?(?:nahi|nahin|नहीं)`);
   const counted = new RegExp(`\\b(\\d+|one|two|three|four|five|ek|do|teen)\\s+(?:\\w+\\s+)?${STEP}`);
   const n = t.match(counted);
-  if (none.test(t) && !n) maxSteps = 0;
+  if (noneHinglish.test(t)) maxSteps = 0;
+  else if (none.test(t) && !n) maxSteps = 0;
   else if (n) maxSteps = /^\d+$/.test(n[1]) ? Number(n[1]) : WORDS[n[1]];
 
   let transferHelp: TransferHelp | null = null;
-  if (/(?:cannot|can't|cant|unable to)\s+(?:\w+\s+)?(?:transfer|stand)|full help|fully dependent|hoist/.test(t)) transferHelp = "full";
-  else if (/(?:no|without)\s+help|independent|transfers?\s+(?:himself|herself|alone|on (?:his|her) own)/.test(t)) transferHelp = "none";
-  else if (/(?:some|little|with)\s+(?:help|support)|needs?\s+(?:help|support)|sahare|सहारे/.test(t)) transferHelp = "some";
+  if (/(?:cannot|can't|cant|unable to)\s+(?:\w+\s+)?(?:transfer|stand)|full help|fully dependent|hoist|(?:poori|puri|pura|poora)\s+madad|पूरी मदद/.test(t)) transferHelp = "full";
+  else if (/(?:no|without)\s+help|independent|transfers?\s+(?:himself|herself|alone|on (?:his|her) own)|bina\s+madad|khud\s+(?:hi\s+)?(?:shift|baith|utar|chadh)|खुद/.test(t)) transferHelp = "none";
+  else if (/(?:some|little|with)\s+(?:help|support)|needs?\s+(?:help|support)|sahare|सहारे|madad|मदद/.test(t)) transferHelp = "some";
 
   return { chairWidthCm, maxSteps, transferHelp };
 }

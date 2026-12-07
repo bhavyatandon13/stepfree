@@ -121,6 +121,18 @@ describe("readProfileText (backup reader)", () => {
   it("leaves unknowns as null", () => {
     expect(read("my dad uses a wheelchair")).toEqual({ chairWidthCm: null, maxSteps: null, transferHelp: null });
   });
+  it("reads Hinglish: 'ek bhi seedhi nahi' is no steps, not one", () => {
+    expect(read("Mummy ki wheelchair 27 inch chaudi hai. Ek bhi seedhi nahi chadh sakti, bed pe shift karne mein thodi madad chahiye.")).toEqual({
+      chairWidthCm: 69, maxSteps: 0, transferHelp: "some",
+    });
+    expect(read("Papa ki wheelchair 25 inch hai, seedhi nahi chadh sakte")).toMatchObject({ chairWidthCm: 64, maxSteps: 0 });
+    expect(read("do seedhi sahare se chadh leti hain")).toMatchObject({ maxSteps: 2, transferHelp: "some" });
+  });
+  it("reads Hinglish help: poori madad is full, khud shift is none", () => {
+    expect(read("bed pe shift karne mein poori madad chahiye").transferHelp).toBe("full");
+    expect(read("bed pe khud shift ho jaati hain").transferHelp).toBe("none");
+    expect(read("bina madad ke baith jaate hain").transferHelp).toBe("none");
+  });
 });
 
 describe("listings (for search and browsing)", () => {

@@ -27,6 +27,29 @@ export function findCity(name: string | undefined | null): string | null {
   return allCities().find((c) => c.toLowerCase() === want) ?? null;
 }
 
+const HINDI_CITY: Record<string, string> = {
+  दिल्ली: "delhi", मुंबई: "mumbai", गोवा: "goa", अहमदाबाद: "ahmedabad", चंडीगढ़: "chandigarh", कोयंबटूर: "coimbatore", बेंगलुरु: "bengaluru", बैंगलोर: "bengaluru",
+};
+
+// The first StepFree city named anywhere in a sentence (English, other common names, or Hindi script), or null.
+export function cityMentioned(text: string): string | null {
+  const t = text.toLowerCase();
+  const names: [string, string][] = [
+    ...allCities().map((c): [string, string] => [c.toLowerCase(), c]),
+    ...Object.entries(ALIASES).map(([alias, c]): [string, string] => [alias, findCity(c)!]),
+  ];
+  let best: { at: number; city: string } | null = null;
+  for (const [name, city] of names) {
+    const m = new RegExp(`\\b${name}\\b`).exec(t);
+    if (m && (!best || m.index < best.at)) best = { at: m.index, city };
+  }
+  for (const [hindi, c] of Object.entries(HINDI_CITY)) {
+    const at = text.indexOf(hindi);
+    if (at >= 0 && (!best || at < best.at)) best = { at, city: findCity(c)! };
+  }
+  return best?.city ?? null;
+}
+
 export function listCities() {
   return allCities().map((city) => ({
     city,

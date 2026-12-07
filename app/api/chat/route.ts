@@ -1,5 +1,6 @@
 import { AiHttpError, chatStep, MissingKeyError, type ChatMessage } from "@/lib/claude";
 import { CHAT_SYSTEM, readChat } from "@/lib/chatbot";
+import { fallbackReply } from "@/lib/chatFallback";
 import { chatTools, runTool } from "@/lib/chatTools";
 
 // The StepFree chatbot. Claude (through OpenRouter) reads the family's words and decides which tools to call;
@@ -43,16 +44,10 @@ export async function POST(req: Request) {
     console.error(`Chatbot stopped after ${MAX_ROUNDS} rounds without an answer.`);
     return Response.json({ reply: "Sorry, that took too many steps. Could you ask in a simpler way?", handedOff, tokens });
   } catch (e) {
-    if (e instanceof MissingKeyError) {
-      console.error("Chatbot not connected. Missing keys: OPENROUTER_API_KEY");
-      return Response.json({ error: "The chat isn't switched on yet. You can still use Check my parent's chair." }, { status: 503 });
-    }
-    if (e instanceof AiHttpError) {
-      console.error("Chatbot:", e.message);
-      if (e.status === 429) return Response.json({ error: "The chat is busy. Please try again in a minute." }, { status: 429 });
-      return Response.json({ error: "The chat isn't working right now. Please try again later." }, { status: 503 });
-    }
-    console.error("Chatbot failed:", e instanceof Error ? e.message : e);
-    return Response.json({ error: "Sorry, something went wrong. Please try again." }, { status: 502 });
+    if (e instanceof MissingKeyError) console.error("Chatbot not connected. Missing keys: OPENROUTER_API_KEY");
+    else if (e instanceof AiHttpError) console.error("Chatbot:", e.message);
+    else console.error("Chatbot failed:", e instanceof Error ? e.message : e);
+    // Without the AI, still answer from the fit rule rather than leave the family at a dead end.
+    return Response.json({ reply: fallbackReply(chat.turns), handedOff, fallback: true });
   }
 }

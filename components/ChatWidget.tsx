@@ -43,6 +43,7 @@ export default function ChatWidget() {
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const pendingRef = useRef("");
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -51,9 +52,17 @@ export default function ChatWidget() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // A message that wasn't answered goes back into the box, so sending again doesn't show (and send) it twice.
+  function failed(message: string) {
+    setTurns((t) => (t.at(-1)?.role === "user" ? t.slice(0, -1) : t));
+    setDraft((d) => d || pendingRef.current);
+    setError(message);
+  }
+
   async function send(text: string) {
     const content = text.trim();
     if (!content || sending) return;
+    pendingRef.current = content;
     const next: ChatTurn[] = [...turns, { role: "user", content }];
     setTurns(next);
     setDraft("");
@@ -66,10 +75,13 @@ export default function ChatWidget() {
         body: JSON.stringify({ messages: next }),
       });
       const data = await res.json();
-      if (res.ok) setTurns([...next, { role: "assistant", content: data.reply }]);
-      else setError(data.error ?? "Sorry, something went wrong. Please try again.");
+      if (res.ok) {
+        setTurns([...next, { role: "assistant", content: data.reply }]);
+      } else {
+        failed(data.error ?? "Sorry, something went wrong. Please try again.");
+      }
     } catch {
-      setError("We couldn't reach StepFree. Check your internet and try again.");
+      failed("We couldn't reach StepFree. Check your internet and try again.");
     } finally {
       setSending(false);
     }
