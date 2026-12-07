@@ -54,6 +54,40 @@ export async function askClaude(opts: {
   return content;
 }
 
+// OpenRouter's chat format, as used by the chatbot's tool calls.
+export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
+export type ChatMessage =
+  | { role: "system" | "user"; content: string }
+  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
+  | { role: "tool"; tool_call_id: string; content: string };
+export type ToolSpec = { type: "function"; function: { name: string; description: string; parameters: object } };
+
+// One step of a tool-calling conversation: returns the model's message (text, tool calls, or both).
+export async function chatStep(opts: { messages: ChatMessage[]; tools: ToolSpec[]; maxTokens?: number; model?: string }) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!hasRealKey(key)) throw new MissingKeyError("OPENROUTER_API_KEY is not set");
+  const res = await fetch(URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: opts.model ?? MODEL,
+      max_tokens: opts.maxTokens ?? 1500,
+      messages: opts.messages,
+      tools: opts.tools,
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!res.ok) throw new AiHttpError(res.status, (await res.text()).slice(0, 200));
+  const data = await res.json();
+  const message = data?.choices?.[0]?.message;
+  if (!message) throw new Error("OpenRouter returned no message");
+  return {
+    content: typeof message.content === "string" ? message.content : null,
+    toolCalls: (Array.isArray(message.tool_calls) ? message.tool_calls : []) as ToolCall[],
+    tokens: typeof data?.usage?.total_tokens === "number" ? (data.usage.total_tokens as number) : 0,
+  };
+}
+
 // Claude is told "JSON only", but we still pull out the first {...} defensively.
 export function parseJsonObject(text: string): Record<string, unknown> | null {
   const start = text.indexOf("{");

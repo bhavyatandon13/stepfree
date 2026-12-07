@@ -145,7 +145,7 @@ export default function ChatWidget() {
           </button>
         </div>
         <p className="mt-2 text-[11px] leading-snug text-muted">
-          Answers use Claude (Anthropic) and StepFree&apos;s sample data. Chats aren&apos;t saved unless you ask for a person. <Link href="/privacy" className="underline">Privacy</Link>
+          Answers use Claude (through OpenRouter) and StepFree&apos;s sample data. Chats aren&apos;t saved unless you ask for a person. <Link href="/privacy" className="underline">Privacy</Link>
         </p>
       </form>
     </div>

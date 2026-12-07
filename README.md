@@ -202,7 +202,7 @@ Setup:
 
 ## Chatbot ("Ask StepFree")
 
-A chat button on every page (`components/ChatWidget.tsx`) talks to `app/api/chat/route.ts`, which runs Claude (`claude-opus-5-5`, low effort) through the official Anthropic SDK's tool runner. Claude reads the family's words, in English, Hindi or a mix, and decides which tools to call:
+A chat button on every page (`components/ChatWidget.tsx`) talks to `app/api/chat/route.ts`, which runs Claude through OpenRouter with tool calling (`chatStep` in `lib/claude.ts`, tools in `lib/chatTools.ts`, at most 6 rounds per answer). Claude reads the family's words, in English, Hindi or a mix, and decides which tools to call:
 
 | Tool | What it does |
 |---|---|
@@ -214,4 +214,4 @@ A chat button on every page (`components/ChatWidget.tsx`) talks to `app/api/chat
 
 The tools are the same plain-code functions the trip-check agent uses (`lib/stepfreeTools.ts`), so every verdict comes from `lib/fitRule.ts`, never from the model. Every sample hotel or taxi carries a "not verified yet" caveat, and the bot is told to repeat it next to each item. Replies only link to StepFree's own pages, phone numbers and email (`lib/chatMarkup.ts`). Chats aren't stored.
 
-Setup: create an API key at platform.claude.com, put it in `.env.local` as `ANTHROPIC_API_KEY=...`, and add the same in Vercel → Settings → Environment Variables, then redeploy. Without it, the chat says it isn't switched on yet.
+Setup: it uses the same `OPENROUTER_API_KEY` as the site's other AI features, in `.env.local` and in Vercel → Settings → Environment Variables (the name must match exactly), then redeploy. `OPENROUTER_CHAT_MODEL` optionally picks a different model for the chat. Without a key, the chat says it isn't switched on yet.

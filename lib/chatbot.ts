@@ -1,6 +1,5 @@
 // The StepFree chatbot's instructions and the checks on what the browser sends. No AI here.
 
-export const CHAT_MODEL = "claude-opus-5-5";
 export const CHAT_LIMITS = { messages: 12, chars: 1500 };
 
 export const CHAT_SYSTEM = `You are StepFree's assistant on the StepFree website. StepFree helps families plan trips for a parent aged 65 or more who uses a wheelchair: which hotels and wheelchair taxis in Indian cities the parent's chair actually fits.
