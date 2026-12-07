@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_LIMITS, readChat } from "../lib/chatbot";
+import { CHAT_LIMITS, CHAT_SYSTEM, readChat, TAXI_CONTACT } from "../lib/chatbot";
+
+describe("chatbot instructions", () => {
+  it("give the wheelchair taxi booking contact word for word", () => {
+    expect(TAXI_CONTACT).toContain("+91 76685 70551");
+    expect(CHAT_SYSTEM).toContain(TAXI_CONTACT);
+  });
+});
 
 describe("chat messages from the browser", () => {
   it("keeps a normal conversation", () => {

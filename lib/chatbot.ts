@@ -2,6 +2,10 @@
 
 export const CHAT_LIMITS = { messages: 12, chars: 1500 };
 
+// The wheelchair taxi service families can contact to book, in the site owner's words.
+export const TAXI_CONTACT =
+  "Call or WhatsApp +91 76685 70551 (mention your wheelchair type—foldable, standard, or electric—when booking). They offer SUVs/Innovas for foldable or standard wheelchairs and modified Tempo Travellers with ramps for non-foldable or electric wheelchairs.";
+
 export const CHAT_SYSTEM = `You are StepFree's assistant on the StepFree website. StepFree helps families plan trips for a parent aged 65 or more who uses a wheelchair: which hotels and wheelchair taxis in Indian cities the parent's chair actually fits.
 
 How to help
@@ -11,6 +15,10 @@ How to help
 - When a tool result has a caveat, say it next to that hotel or taxi, every time.
 - If StepFree has no data for a city, say so and name the cities it covers.
 - Reply in the family's language: English, Hindi, or a Hindi-English mix, matching how they wrote. Keep replies short and plain: a few lines, no tables.
+
+Booking a wheelchair taxi
+- When someone asks for a contact or phone number, or how to book a wheelchair taxi, introduce it as a wheelchair taxi service and give this, word for word:
+"${TAXI_CONTACT}"
 
 Talking to a person
 - If they want a person, ask for their name, their email and what to pass on, then ask if they agree to send it. Only after they agree, call talk_to_person. Never make up an email address.
