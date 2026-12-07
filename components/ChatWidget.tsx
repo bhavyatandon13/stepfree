@@ -6,9 +6,15 @@ import { chatLines } from "@/lib/chatMarkup";
 
 const GREETING: ChatTurn = {
   role: "assistant",
-  content: "Hi! Tell me your parent's wheelchair width and the city you're visiting, and I'll check which hotels and taxis it fits. You can write in English or Hindi.",
+  content:
+    "Hi! Tell me your parent's wheelchair width and the city you're visiting, and I'll check which hotels and taxis it fits. You can write in English, Hindi or a mix (Hinglish).\n\nNamaste! Apne parent ki wheelchair ki chaudai aur shehar batayein, main check karunga kaunse hotel aur taxi theek rahenge.",
 };
-const SUGGESTIONS = ["My father's chair is 66 cm, going to Goa", "Wheelchair taxis in Delhi?", "I want to talk to a person"];
+const SUGGESTIONS = [
+  "My father's chair is 66 cm, going to Goa",
+  "Mummy ki wheelchair 26 inch hai, Mumbai jaana hai",
+  "Wheelchair taxis in Delhi?",
+  "I want to talk to a person",
+];
 
 function Reply({ text }: { text: string }) {
   return (
@@ -137,7 +143,7 @@ export default function ChatWidget() {
                 send(draft);
               }
             }}
-            placeholder="Type your question…"
+            placeholder="Type in English, Hindi or Hinglish…"
             className="flex-1 resize-none rounded-xl border border-gray-300 p-2 text-sm"
           />
           <button type="submit" disabled={sending || !draft.trim()} className="rounded-xl bg-accent px-4 py-2 font-bold text-slate-900 disabled:opacity-50">
