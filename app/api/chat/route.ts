@@ -7,6 +7,9 @@ import { chatTools, runTool } from "@/lib/chatTools";
 // Needs OPENROUTER_API_KEY in .env.local (and in Vercel for the live site), the same key as the site's other AI.
 
 const MAX_ROUNDS = 6;
+// Replies are a few lines. OpenRouter holds back credit for the full limit on every request,
+// so a small limit lets a small balance last longer.
+const MAX_TOKENS = 600;
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -26,7 +29,7 @@ export async function POST(req: Request) {
 
   try {
     for (let round = 0; round < MAX_ROUNDS; round++) {
-      const step = await chatStep({ messages, tools: specs, model: process.env.OPENROUTER_CHAT_MODEL || undefined });
+      const step = await chatStep({ messages, tools: specs, maxTokens: MAX_TOKENS, model: process.env.OPENROUTER_CHAT_MODEL || undefined });
       tokens += step.tokens;
       if (!step.toolCalls.length) {
         const reply = step.content?.trim() || "Sorry, I didn't get that. Could you say it another way?";
