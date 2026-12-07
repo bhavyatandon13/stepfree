@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(npx.cmd tsx tools/stepfree.ts:*)"],
+    "deny": ["Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
+  }
+}

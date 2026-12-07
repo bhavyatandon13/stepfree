@@ -45,3 +45,6 @@ next-env.d.ts
 submission/*.mp4
 submission/preview*.png
 submission/*.pdf
+
+.vercel
+.env*

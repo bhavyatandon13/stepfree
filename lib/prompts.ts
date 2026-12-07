@@ -14,6 +14,16 @@ Output JSON only, with no other text:
 "wheelchairProvided" is true only if the notes say the hotel can lend a wheelchair, false only if they say it cannot.
 All widths are clear widths in centimetres. Convert inches (1 in = 2.54 cm). Use null when unclear. Never guess a number. The auditor will confirm every value.`;
 
+export const TRIAGE_SYSTEM = `You sort one message sent to a small business's contact form.
+Output JSON only, with no other text:
+{"category": "question" | "complaint" | "order" | "spam" | "job", "urgent": true | false}
+- question: asks for information about products or services.
+- complaint: reports a problem with something already bought or delivered.
+- order: wants to buy, book or get a price for specific items.
+- spam: unsolicited promotion, scams, or links unrelated to the business.
+- job: asks about working for the business.
+urgent is true only when something has already gone wrong for a customer and needs action today. Spam is never urgent.`;
+
 export function explainSystem(lang: "en" | "hi") {
   const language = lang === "hi" ? "Hindi (Devanagari script)" : "English";
   return `You explain an accessibility result to an adult child planning a trip for a parent who uses a wheelchair.
