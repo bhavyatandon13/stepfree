@@ -6,7 +6,7 @@ import { addDays, defaultStay, todayISO, validateStay, type Stay } from "@/lib/t
 import { stayStore } from "@/lib/tripState";
 import { useStore } from "@/lib/store";
 
-const input = "mt-1 w-full rounded-lg border border-gray-300 bg-white p-2.5 text-gray-900";
+const input = "mt-1.5 w-full rounded-md border border-ink/35 bg-white px-3 py-2.5 text-base font-normal text-ink hover:border-brand";
 
 // Check-in, check-out and guests. Used on the home page, the hotel page and the booking page.
 export function StayFields({ value, onChange, idPrefix }: { value: Stay; onChange: (s: Stay) => void; idPrefix: string }) {
@@ -52,7 +52,7 @@ export default function StaySearch({ cities }: { cities: string[] }) {
 
   return (
     <form
-      className="grid gap-3 rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:grid-cols-5 sm:items-end"
+      className="grid gap-4 rounded-lg bg-white p-5 text-ink shadow-[0_24px_48px_-20px_rgb(0_0_0_/_0.55)] sm:grid-cols-2 sm:p-6 lg:grid-cols-[1.25fr_1fr_1fr_0.8fr] lg:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         const p = validateStay(stay, todayISO());
@@ -68,9 +68,9 @@ export default function StaySearch({ cities }: { cities: string[] }) {
         </select>
       </label>
       <StayFields value={stay} onChange={setStay} idPrefix="hs" />
-      <button className="rounded-full bg-accent px-6 py-3 font-bold text-slate-900 hover:bg-accent-dark sm:col-span-5">Show hotels and taxis in {city}</button>
+      <button className="rounded-md bg-accent px-6 py-3.5 text-lg font-bold text-ink hover:bg-accent-dark sm:col-span-full">Show hotels and taxis in {city}</button>
       {problems.length > 0 && (
-        <ul role="alert" className="list-disc rounded bg-red-50 p-3 pl-6 text-sm text-red-900 sm:col-span-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+        <ul role="alert" className="list-disc rounded-md border border-red-300 bg-red-50 p-3 pl-6 text-sm text-red-900 sm:col-span-full">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
       )}
     </form>
   );
